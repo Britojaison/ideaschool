@@ -9,6 +9,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import ideaLogo from "@public/assets/logo/idea logo.webp";
 import Image from "next/image";
+import { buildLeadMessage, submitLead } from "@/lib/leads";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -73,23 +74,25 @@ export default function HomeForm() {
     e.preventDefault();
     setStatus('loading');
     setErrorMessage('');
-    
+
     try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+      await submitLead({
+        full_name: formData.name.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim() || undefined,
+        course_interest: formData.program.trim() || undefined,
+        message: buildLeadMessage([
+          ['Class Preference', formData.classPreference],
+          ['Location', formData.location],
+          ['Age', formData.age],
+          ['Gender', formData.gender],
+        ]),
       });
 
-      const result = await response.json().catch(() => null);
-      if (!response.ok) {
-        throw new Error(result?.error || 'Failed to submit application. Please try again.');
-      }
-      
       setStatus('success');
       setFormData({ name: '', email: '', phone: '', program: 'Full Stack Video Editing Program', classPreference: '', age: '', gender: '', location: '' });
     } catch (error: unknown) {
-      console.error("Form submission error:", error);
+      console.warn("Form submission error:", error);
       setStatus('error');
       setErrorMessage(error instanceof Error ? error.message : 'Something went wrong. Please try again later.');
     }

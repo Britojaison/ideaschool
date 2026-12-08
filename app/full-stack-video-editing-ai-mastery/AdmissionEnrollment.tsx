@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import ScrollHighlight from "@/components/ui/ScrollHighlight";
 import styles from "./AdmissionEnrollment.module.css";
+import { buildLeadMessage, submitLead } from "@/lib/leads";
 
 export default function AdmissionEnrollment() {
   // Modal State for "Enroll in Full Program"
@@ -26,16 +27,18 @@ export default function AdmissionEnrollment() {
     setModalErrorMessage("");
 
     try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(modalFormData),
+      await submitLead({
+        full_name: modalFormData.name.trim(),
+        email: modalFormData.email.trim(),
+        phone: modalFormData.phone.trim() || undefined,
+        course_interest: modalFormData.program.trim() || undefined,
+        message: buildLeadMessage([
+          ["Class Preference", modalFormData.classPreference],
+          ["Location", modalFormData.location],
+          ["Age", modalFormData.age],
+          ["Gender", modalFormData.gender],
+        ]),
       });
-
-      const result = await response.json().catch(() => null);
-      if (!response.ok) {
-        throw new Error(result?.error || "Failed to submit. Please try again.");
-      }
 
       setModalStatus("success");
       setModalFormData({
@@ -49,7 +52,7 @@ export default function AdmissionEnrollment() {
         location: "",
       });
     } catch (error: unknown) {
-      console.error("Modal enrollment error:", error);
+      console.warn("Modal enrollment error:", error);
       setModalStatus("error");
       setModalErrorMessage(error instanceof Error ? error.message : "Something went wrong. Please try again later.");
     }

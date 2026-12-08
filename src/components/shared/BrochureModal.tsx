@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import styles from "./BrochureModal.module.css";
+import { buildLeadMessage, submitLead } from "@/lib/leads";
 
 interface BrochureModalProps {
   isOpen: boolean;
@@ -45,30 +46,24 @@ export default function BrochureModal({
     setStatus("loading");
     setErrorMessage("");
 
-    // Program name formatted as requested: with "(brochure)"
-    const payload = {
-      ...formData,
-      program: `${programName} (brochure)`,
-      city: formData.location,
-    };
-
     try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+      await submitLead({
+        full_name: formData.name.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim() || undefined,
+        course_interest: `${programName} (brochure)`,
+        message: buildLeadMessage([
+          ["Location", formData.location],
+          ["Age", formData.age],
+          ["Gender", formData.gender],
+        ]),
       });
-
-      const result = await response.json().catch(() => null);
-      if (!response.ok) {
-        throw new Error(result?.error || "Failed to submit. Please try again.");
-      }
 
       setStatus("success");
       // Trigger brochure download immediately upon successful submission
       triggerDownload();
     } catch (error: unknown) {
-      console.error("Brochure form error:", error);
+      console.warn("Brochure form error:", error);
       setStatus("error");
       setErrorMessage(
         error instanceof Error ? error.message : "Something went wrong. Please try again later."

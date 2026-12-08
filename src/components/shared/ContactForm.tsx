@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbymEzItkhHgnVO8JTZjQrjzX9QD-BcEFL39U5U5zt8rLFpllp4SvbKYBGUuYZAdrltxDA/exec";
+import { buildLeadMessage, submitLead } from "@/lib/leads";
 
 export default function ContactForm({ successRedirect }: { successRedirect?: string }) {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [errorMessage, setErrorMessage] = useState("");
   const [showThankYou, setShowThankYou] = useState(false);
 
   useEffect(() => {
@@ -20,28 +20,46 @@ export default function ContactForm({ successRedirect }: { successRedirect?: str
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = e.currentTarget;
     setStatus("submitting");
+    setErrorMessage("");
 
-    const formData = new FormData(e.currentTarget);
-    const data = Object.fromEntries(formData.entries());
+    const formData = new FormData(form);
+    const getValue = (key: string) => {
+      const value = formData.get(key);
+      return typeof value === "string" ? value.trim() : "";
+    };
+
+    const firstName = getValue("firstName");
+    const lastName = getValue("lastName");
+    const fullName = `${firstName} ${lastName}`.trim();
 
     try {
-      await fetch(GOOGLE_SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+      await submitLead({
+        full_name: fullName,
+        email: getValue("email"),
+        phone: getValue("phone") || undefined,
+        message: buildLeadMessage([
+          ["Message", getValue("message")],
+          ["Class Preference", getValue("classPreference")],
+          ["Location", getValue("location")],
+          ["Age", getValue("age")],
+          ["Gender", getValue("gender")],
+        ]),
       });
 
       setStatus("success");
-      (e.target as HTMLFormElement).reset();
+      form.reset();
       if (successRedirect) {
         window.location.assign(successRedirect);
         return;
       }
       setShowThankYou(true);
-    } catch (error) {
+    } catch (error: unknown) {
       setStatus("error");
+      setErrorMessage(
+        error instanceof Error ? error.message : "Something went wrong. Please try again."
+      );
     }
   };
 
@@ -139,8 +157,8 @@ export default function ContactForm({ successRedirect }: { successRedirect?: str
           </button>
           
           {status === "error" && (
-            <p style={{ color: "#ff4444", marginTop: "1rem", fontWeight: "bold" }}>
-              Something went wrong. Please try again.
+            <p role="alert" style={{ color: "#ff4444", marginTop: "1rem", fontWeight: "bold" }}>
+              {errorMessage || "Something went wrong. Please try again."}
             </p>
           )}
           

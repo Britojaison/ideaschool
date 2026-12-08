@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import "./BookingModal.css";
+import { buildLeadMessage, submitLead } from "@/lib/leads";
 
 type Step = 1 | 2;
 
@@ -31,6 +32,7 @@ export default function BookingModal({ isOpen, onClose, programName = "Industry 
   
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   // Reset state when opened
   useEffect(() => {
@@ -39,6 +41,7 @@ export default function BookingModal({ isOpen, onClose, programName = "Industry 
       setSelectedDate(null);
       setSelectedSlot(null);
       setIsSuccess(false);
+      setErrorMessage("");
       setName("");
       setEmail("");
       setPhone("");
@@ -92,43 +95,37 @@ export default function BookingModal({ isOpen, onClose, programName = "Industry 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setErrorMessage("");
 
     const bookingDate = selectedDate
       ? `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, "0")}-${String(selectedDate.getDate()).padStart(2, "0")}`
       : null;
-    
+
     try {
-      const response = await fetch("/api/book", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          program: programName,
-          date: bookingDate,
-          slot: selectedSlot,
-          name,
-          email,
-          phone,
-          city,
-          location: city,
-          age,
-          gender,
-          profession,
-          reason,
-          canAttend,
-          goal
-        })
+      await submitLead({
+        full_name: name.trim(),
+        email: email.trim(),
+        phone: phone.trim() || undefined,
+        course_interest: programName.trim() || undefined,
+        message: buildLeadMessage([
+          ["Booking Date", bookingDate],
+          ["Time Slot", selectedSlot],
+          ["City", city],
+          ["Age", age],
+          ["Gender", gender],
+          ["Profession", profession],
+          ["Reason", reason],
+          ["Can Attend Zoom", canAttend],
+          ["Main Goal", goal],
+        ]),
       });
-
-      const result = await response.json().catch(() => null) as { error?: string } | null;
-
-      if (!response.ok) {
-        throw new Error(result?.error || "Unable to schedule the appointment. Please try again.");
-      }
 
       setIsSuccess(true);
     } catch (err) {
-      console.error(err);
-      alert(err instanceof Error ? err.message : "Failed to submit. Please try again.");
+      console.warn("Booking submission error:", err);
+      setErrorMessage(
+        err instanceof Error ? err.message : "Unable to schedule the appointment. Please try again."
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -333,6 +330,12 @@ export default function BookingModal({ isOpen, onClose, programName = "Industry 
                       <label>What is your main goal from this course? *</label>
                       <textarea required placeholder="Your main goal" value={goal} onChange={e => setGoal(e.target.value)} />
                     </div>
+
+                    {errorMessage && (
+                      <p role="alert" style={{ color: "#ef4444", fontSize: "0.9rem", marginBottom: "0.75rem" }}>
+                        {errorMessage}
+                      </p>
+                    )}
 
                     <div className="formActions">
                       <button type="submit" className="submitBtn" disabled={isSubmitting}>

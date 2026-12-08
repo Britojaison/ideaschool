@@ -12,6 +12,7 @@ type ScheduleSectionProps = {
   items: ScheduleItem[];
 };
 
+
 export default function ScheduleSection({ items }: ScheduleSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
 

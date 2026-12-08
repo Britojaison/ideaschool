@@ -137,8 +137,6 @@ const techSchoolWorkImages = [
   },
 ];
 
-const commitHashes = ["a3f9c21", "7be04d8", "e15c6fa", "9d2b7e3"];
-
 const stackWords = [
   { label: "Full-Stack", icon: iconBrackets },
   { label: "Agentic IDEs", icon: iconTerminal },
@@ -204,38 +202,13 @@ const practitioners = [
 type CodeToken = [string, string?];
 
 const codeLines: CodeToken[][] = [
-  [["// app/api/agent/route.ts", "cm"]],
-  [["import", "kw"], [" { z } "], ["from", "kw"], [' "zod"', "str"], [";"]],
   [["import", "kw"], [" { retrieve } "], ["from", "kw"], [' "@/lib/rag"', "str"], [";"]],
   [],
-  [["const", "kw"], [" Query = z."], ["object", "fn"], ["({ q: z."], ["string", "fn"], ["()."], ["min", "fn"], ["(1) });"]],
-  [],
   [["export async function", "kw"], [" "], ["POST", "fn"], ["(req: "], ["Request", "ty"], [") {"]],
-  [["  const", "kw"], [" { q } = Query."], ["parse", "fn"], ["("], ["await", "kw"], [" req."], ["json", "fn"], ["());"]],
-  [["  const", "kw"], [" context = "], ["await", "kw"], [" "], ["retrieve", "fn"], ["(q, { k: 6 });"]],
-  [["  // ✦ agent: added schema validation + retrieval", "ai"]],
+  [["  const", "kw"], [" { q } = "], ["await", "kw"], [" req."], ["json", "fn"], ["();"]],
+  [["  const", "kw"], [" context = "], ["await", "kw"], [" "], ["retrieve", "fn"], ["(q);"]],
   [["  return", "kw"], [" Response."], ["json", "fn"], ["("], ["await", "kw"], [" agent."], ["run", "fn"], ["({ q, context }));"]],
   [["}"]],
-];
-
-const terminalLines: CodeToken[][] = [
-  [["$ ", "cm"], ["npm run build"]],
-  [["✓ ", "ok"], ["Compiled in 4.2s"]],
-  [["✓ ", "ok"], ["18 tests passed"]],
-  [["$ ", "cm"], ["deploy --prod"]],
-  [["▲ ", "ok"], ["Live in production"]],
-];
-
-const fileTree = [
-  { name: "app", depth: 0, folder: true },
-  { name: "api/agent", depth: 1, folder: true },
-  { name: "route.ts", depth: 2, active: true },
-  { name: "page.tsx", depth: 1 },
-  { name: "lib", depth: 0, folder: true },
-  { name: "rag.ts", depth: 1 },
-  { name: "schema.ts", depth: 1 },
-  { name: "tests", depth: 0, folder: true },
-  { name: ".cursor/rules", depth: 0 },
 ];
 
 function renderTokens(tokens: CodeToken[]) {
@@ -249,24 +222,9 @@ function IdeWindow({ isStatic = false }: { isStatic?: boolean }) {
     <div className={`${styles.ide} ${isStatic ? styles.ideStatic : ""}`} aria-label="A code editor building and deploying an AI API route">
       <div className={styles.ideTitleBar}>
         <span className={styles.ideDots} aria-hidden="true"><i /><i /><i /></span>
-        <span className={`${styles.ideTab} ${styles.ideTabActive}`}>route.ts</span>
-        <span className={styles.ideTab}>schema.ts</span>
-        <span className={styles.ideTab}>agent.config.json</span>
-        <span className={styles.ideBranch}>● main</span>
+        <span className={styles.ideFileName}>route.ts</span>
       </div>
       <div className={styles.ideBody}>
-        <ul className={styles.ideTree} aria-hidden="true">
-          {fileTree.map((f) => (
-            <li
-              key={f.name}
-              className={f.active ? styles.ideTreeActive : undefined}
-              style={{ paddingLeft: 14 + f.depth * 14 }}
-            >
-              <span className={styles.ideTreeIcon}>{f.folder ? "▸" : "·"}</span>
-              {f.name}
-            </li>
-          ))}
-        </ul>
         <pre className={styles.ideCode}>
           {codeLines.map((line, i) => (
             <span key={i} className={styles.codeRow}>
@@ -278,14 +236,6 @@ function IdeWindow({ isStatic = false }: { isStatic?: boolean }) {
           ))}
           <span className={styles.codeCaret} aria-hidden="true" />
         </pre>
-        <div className={styles.ideTerminal}>
-          <span className={styles.ideTerminalLabel}>TERMINAL</span>
-          {terminalLines.map((line, i) => (
-            <span key={i} className={styles.termLine} style={{ "--t": i } as React.CSSProperties}>
-              {renderTokens(line)}
-            </span>
-          ))}
-        </div>
       </div>
     </div>
   );
@@ -467,10 +417,6 @@ export default function TechSchoolHub() {
             <div className={`${styles.consoleGlow} heroFadeOut`} aria-hidden="true" />
             <div className={`container ${styles.consoleInner}`}>
               <div className={`${styles.consoleCopy} heroFadeOut`}>
-                <span className={styles.consoleStatus}>
-                  <span className={styles.consoleStatusDot} aria-hidden="true" />
-                  Tech School &middot; 1-Day Live Build
-                </span>
                 <h1 className={styles.consoleHeadline}>
                   <span className={styles.headlineTop}>Master AI Engineering</span>{" "}
                   <span className={styles.headlineAccent}>on Real Production Builds.</span>
@@ -483,18 +429,6 @@ export default function TechSchoolHub() {
               </div>
 
               <div className={styles.consoleStage}>
-                <span className={`${styles.consoleChip} ${styles.chipA} heroFadeOut`}>Next.js</span>
-                <span className={`${styles.consoleChip} ${styles.chipB} heroFadeOut`}>Agentic IDE</span>
-                <span className={`${styles.consoleChip} ${styles.chipC} heroFadeOut`}>RAG Pipelines</span>
-                <span className={`${styles.consoleChip} ${styles.chipD} heroFadeOut`}>Cloud Deploy</span>
-                <span className={`${styles.consoleSticker} ${styles.stickerLeft} heroFadeOut`} aria-hidden="true">
-                  <Image src={iconBrackets} alt="" width={84} height={84} />
-                </span>
-                <span className={`${styles.consoleSticker} ${styles.stickerRight} heroFadeOut`} aria-hidden="true">
-                  <Image src={iconNodes} alt="" width={72} height={72} />
-                </span>
-                <span className={`${styles.consoleTag} heroFadeOut`}>LIVE BUILD</span>
-
                 <div className={styles.ideFrame} ref={cardWideRef}>
                   <IdeWindow />
                 </div>
@@ -533,7 +467,6 @@ export default function TechSchoolHub() {
         <section className={t.whySection} ref={techSchoolIntroRef} data-header-theme="light" aria-label="Why Tech School">
           <div className={`container ${t.whyInner}`}>
             <div className={t.whyHead}>
-              <span className={t.monoLabel}>git log --oneline why-tech-school</span>
               <h2 className={t.whyHeading}>
                 <TextAnimation divideBy="word" delay={0.08}>
                   Ship real production code, Not toy tutorials.
@@ -542,29 +475,15 @@ export default function TechSchoolHub() {
               <p className={t.whyLede}>
                 Four commitments that shape every Tech School session, from the first spec to the final deploy.
               </p>
-              <div className={t.whyFoundation}>
-                <span className={t.whyFoundationLabel}>Built on the IDEA Foundation</span>
-                <span className={t.whyFoundationPillars}>
-                  <span><b>I</b>ntelligence</span>
-                  <span><b>D</b>esign</span>
-                  <span><b>E</b>ntrepreneurship</span>
-                  <span><b>A</b>rtistry</span>
-                </span>
-              </div>
             </div>
 
             <ol className={t.commitList}>
               {engineeringAdvantages.map((item, index) => (
                 <li className={t.commit} key={item.index} data-reveal={index}>
                   <span className={t.commitNode} aria-hidden="true" />
-                  <div className={t.commitMeta}>
-                    <span className={t.commitHash}>{commitHashes[index]}</span>
-                    <span className={t.commitBranch}>{item.tag}</span>
-                  </div>
                   <div className={t.commitBody}>
                     <h3 className={t.commitTitle}>{item.title.replace("\n", " ")}</h3>
                     <p className={t.commitDesc}>{item.description}</p>
-                    <span className={t.commitDiff}>+ {item.highlight}</span>
                   </div>
                   <span className={t.commitIcon} aria-hidden="true">
                     <Image src={item.icon} alt="" width={44} height={44} />
@@ -626,9 +545,7 @@ export default function TechSchoolHub() {
                     className={`${t.whoTab} ${activeProfile === i ? t.whoTabActive : ""}`}
                     onClick={() => setActiveProfile(i)}
                   >
-                    <span className={t.whoTabCmd}>--profile</span>
                     <span className={t.whoTabTitle}>{item.title}</span>
-                    <span className={t.whoTabIndex}>0{i + 1}</span>
                   </button>
                 ))}
               </div>
@@ -648,7 +565,6 @@ export default function TechSchoolHub() {
                   ))}
                 </div>
                 <div className={t.whoPanelBody}>
-                  <span className={t.monoLabel}>you will learn</span>
                   <ul className={t.whoTopics}>
                     {whoIsItFor[activeProfile].topics.map((topic) => (
                       <li key={topic}>
@@ -661,12 +577,6 @@ export default function TechSchoolHub() {
               </div>
             </div>
 
-            <div className={t.whoStrip}>
-              <span>Senior Engineers</span>
-              <span>Real Production Stack</span>
-              <span>Live Code Reviews</span>
-              <span>No Theory Slides</span>
-            </div>
           </div>
         </section>
 
@@ -687,7 +597,6 @@ export default function TechSchoolHub() {
                 <figure className={`${t.bentoItem} ${t[`bento${i}`]}`} key={img.src} data-reveal={i}>
                   <Image src={img.src} alt={img.alt} fill sizes="(max-width: 800px) 100vw, 50vw" className={t.bentoImage} />
                   <figcaption className={t.bentoCaption}>
-                    <span className={t.bentoStatus}>build/0{i + 1} ✓</span>
                     <span className={t.bentoTitle}>{img.title}</span>
                   </figcaption>
                 </figure>
@@ -713,13 +622,11 @@ export default function TechSchoolHub() {
             <ul className={t.roster}>
               {practitioners.map((person, i) => (
                 <li className={t.rosterRow} key={person.name} data-reveal={i}>
-                  <span className={t.rosterIndex}>0{i + 1}</span>
                   <span className={t.rosterAvatar}>
                     <Image src={person.image} alt={person.name} fill sizes="120px" className={t.rosterImage} />
                   </span>
                   <span className={t.rosterName}>{person.name}</span>
                   <span className={t.rosterRole}>{person.role}</span>
-                  <span className={t.rosterTag}>{person.tag}</span>
                 </li>
               ))}
             </ul>
@@ -743,7 +650,6 @@ export default function TechSchoolHub() {
             <div className={t.faqTerminal} data-reveal="1">
               <div className={t.faqTerminalBar}>
                 <span className={styles.ideDots} aria-hidden="true"><i /><i /><i /></span>
-                <span>tech-school — faq</span>
               </div>
               <ul className={t.faqList}>
                 {faqs.map((item, i) => {
@@ -785,7 +691,6 @@ export default function TechSchoolHub() {
               onClick={() => window.dispatchEvent(new Event("open-home-form"))}
               data-reveal="1"
             >
-              <span className={t.ctaPrompt}>~/ideaschool $</span>
               <span className={t.ctaText}>apply --school tech</span>
               <span className={t.ctaCaret} aria-hidden="true" />
               <span className={t.ctaEnter}>Start your application ↵</span>

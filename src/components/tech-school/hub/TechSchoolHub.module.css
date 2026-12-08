@@ -3316,7 +3316,7 @@
 
 .monitorRecText {
   color: #FFFFFF;
-  font-family: var(--font-stara), monospace, sans-serif;
+  font-family: var(--font-stara), "Stara", Arial, sans-serif;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -3325,7 +3325,7 @@
 .monitorFpsBadge,
 .monitorResBadge {
   color: #3DFF9A;
-  font-family: var(--font-stara), monospace, sans-serif;
+  font-family: var(--font-stara), "Stara", Arial, sans-serif;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -3350,7 +3350,7 @@
 
 .monitorTimecode {
   color: #FFFFFF;
-  font-family: monospace, var(--font-stara), sans-serif;
+  font-family: var(--font-stara), "Stara", Arial, sans-serif;
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -3993,7 +3993,7 @@
   border-radius: 999px;
   background: rgba(61, 255, 154, 0.08);
   color: #3DFF9A;
-  font-family: monospace, var(--font-stara), sans-serif;
+  font-family: var(--font-stara), "Stara", Arial, sans-serif;
   font-size: 13px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -4050,7 +4050,7 @@
   height: 100%;
   background: var(--ide-bg);
   color: var(--ide-text);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-stara), "Stara", Arial, sans-serif;
   text-align: left;
 }
 
@@ -4358,4 +4358,46 @@
   .consoleChip,
   .consoleSticker,
   .codeCaret { animation: none; }
+}
+
+/* Small headings and labels in Helvetica Now (hero and pinned card) */
+.consoleStatus,
+.consoleChip,
+.ideTab,
+.ideBranch,
+.ideTerminalLabel,
+.overlayLabel,
+.page .overlayContent h2 {
+  font-family: var(--font-helvetica), "Helvetica Now Display", Arial, sans-serif !important;
+}
+
+.page .overlayContent h2 {
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+}
+
+/* Minimal hero editor (2026-11-25): one file, code only, no chrome around it */
+.consoleStage { width: min(760px, 100%); }
+.ideFrame {
+  height: 312px;
+  border-radius: 16px;
+  box-shadow:
+    0 0 0 1px rgba(124, 156, 255, 0.2),
+    0 40px 100px -30px rgba(30, 64, 255, 0.45);
+}
+.ideTitleBar { height: 42px; gap: 14px; background: var(--ide-bg); }
+.ideFileName {
+  color: var(--ide-muted);
+  font-family: var(--font-helvetica), "Helvetica Now Display", Arial, sans-serif;
+  font-size: 13px;
+}
+.ideBody { display: block; grid-template-columns: none; }
+.ideCode { padding: 26px 28px; font-size: 15px; line-height: 2; }
+
+@media (max-width: 1100px) {
+  .ideBody { grid-template-columns: none; }
+}
+@media (max-width: 800px) {
+  .ideFrame { height: 262px; }
+  .ideCode { font-size: 11.5px; padding: 18px 14px; }
 }

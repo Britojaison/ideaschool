@@ -27,7 +27,11 @@ export function buildLeadMessage(
 export async function submitLead(
   payload: Omit<LeadPayload, "source">,
 ): Promise<unknown> {
-  const apiBaseUrl = (process.env.NEXT_PUBLIC_LMS_API_URL || "http://localhost:3000").replace(
+  const defaultApiBaseUrl =
+    process.env.NODE_ENV === "production"
+      ? "https://learn.ideaschool.pro"
+      : "http://localhost:3000";
+  const apiBaseUrl = (process.env.NEXT_PUBLIC_LMS_API_URL || defaultApiBaseUrl).replace(
     /\/+$/,
     "",
   );

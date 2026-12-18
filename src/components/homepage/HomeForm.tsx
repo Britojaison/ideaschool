@@ -32,6 +32,7 @@ export default function HomeForm() {
 
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const sheetSubmittedRef = useRef(false);
 
   useGSAP(() => {
     const triggerEl = document.querySelector("#workshops");
@@ -72,6 +73,7 @@ export default function HomeForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (status === 'loading') return;
     setStatus('loading');
     setErrorMessage('');
 
@@ -87,6 +89,20 @@ export default function HomeForm() {
         message: formData.classPreference ? `Class Preference: ${formData.classPreference}` : '',
       };
 
+      const sheetPromise = sheetSubmittedRef.current
+        ? Promise.resolve()
+        : fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(sheetPayload),
+          })
+            .then((res) => {
+              if (res.ok) sheetSubmittedRef.current = true;
+            })
+            .catch((err) => {
+              console.warn("Google Sheet submission error:", err);
+            });
+
       await Promise.all([
         submitLead({
           full_name: formData.name.trim(),
@@ -100,15 +116,10 @@ export default function HomeForm() {
             ['Gender', formData.gender],
           ]),
         }),
-        fetch('/api/contact', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(sheetPayload),
-        }).catch((err) => {
-          console.warn("Google Sheet submission error:", err);
-        }),
+        sheetPromise,
       ]);
 
+      sheetSubmittedRef.current = false;
       setStatus('success');
       setFormData({ name: '', email: '', phone: '', program: 'Full Stack Video Editing Program', classPreference: '', age: '', gender: '', location: '' });
     } catch (error: unknown) {

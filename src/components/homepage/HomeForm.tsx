@@ -76,18 +76,38 @@ export default function HomeForm() {
     setErrorMessage('');
 
     try {
-      await submitLead({
-        full_name: formData.name.trim(),
+      const sheetPayload = {
+        program: formData.program.trim(),
+        name: formData.name.trim(),
         email: formData.email.trim(),
-        phone: formData.phone.trim() || undefined,
-        course_interest: formData.program.trim() || undefined,
-        message: buildLeadMessage([
-          ['Class Preference', formData.classPreference],
-          ['Location', formData.location],
-          ['Age', formData.age],
-          ['Gender', formData.gender],
-        ]),
-      });
+        phone: formData.phone.trim(),
+        location: formData.location.trim(),
+        age: formData.age.trim(),
+        gender: formData.gender.trim(),
+        message: formData.classPreference ? `Class Preference: ${formData.classPreference}` : '',
+      };
+
+      await Promise.all([
+        submitLead({
+          full_name: formData.name.trim(),
+          email: formData.email.trim(),
+          phone: formData.phone.trim() || undefined,
+          course_interest: formData.program.trim() || undefined,
+          message: buildLeadMessage([
+            ['Class Preference', formData.classPreference],
+            ['Location', formData.location],
+            ['Age', formData.age],
+            ['Gender', formData.gender],
+          ]),
+        }),
+        fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(sheetPayload),
+        }).catch((err) => {
+          console.warn("Google Sheet submission error:", err);
+        }),
+      ]);
 
       setStatus('success');
       setFormData({ name: '', email: '', phone: '', program: 'Full Stack Video Editing Program', classPreference: '', age: '', gender: '', location: '' });

@@ -32,7 +32,6 @@ export default function HomeForm() {
 
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
-  const sheetSubmittedRef = useRef(false);
 
   useGSAP(() => {
     const triggerEl = document.querySelector("#workshops");
@@ -78,48 +77,19 @@ export default function HomeForm() {
     setErrorMessage('');
 
     try {
-      const sheetPayload = {
-        program: formData.program.trim(),
-        name: formData.name.trim(),
+      await submitLead({
+        full_name: formData.name.trim(),
         email: formData.email.trim(),
-        phone: formData.phone.trim(),
-        location: formData.location.trim(),
-        age: formData.age.trim(),
-        gender: formData.gender.trim(),
-        message: formData.classPreference ? `Class Preference: ${formData.classPreference}` : '',
-      };
+        phone: formData.phone.trim() || undefined,
+        course_interest: formData.program.trim() || undefined,
+        message: buildLeadMessage([
+          ['Class Preference', formData.classPreference],
+          ['Location', formData.location],
+          ['Age', formData.age],
+          ['Gender', formData.gender],
+        ]),
+      });
 
-      const sheetPromise = sheetSubmittedRef.current
-        ? Promise.resolve()
-        : fetch('/api/contact', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(sheetPayload),
-          })
-            .then((res) => {
-              if (res.ok) sheetSubmittedRef.current = true;
-            })
-            .catch((err) => {
-              console.warn("Google Sheet submission error:", err);
-            });
-
-      await Promise.all([
-        submitLead({
-          full_name: formData.name.trim(),
-          email: formData.email.trim(),
-          phone: formData.phone.trim() || undefined,
-          course_interest: formData.program.trim() || undefined,
-          message: buildLeadMessage([
-            ['Class Preference', formData.classPreference],
-            ['Location', formData.location],
-            ['Age', formData.age],
-            ['Gender', formData.gender],
-          ]),
-        }),
-        sheetPromise,
-      ]);
-
-      sheetSubmittedRef.current = false;
       setStatus('success');
       setFormData({ name: '', email: '', phone: '', program: 'Full Stack Video Editing Program', classPreference: '', age: '', gender: '', location: '' });
     } catch (error: unknown) {
